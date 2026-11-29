@@ -2,7 +2,7 @@
 """Studiu de caz: Ridge vs Lasso pentru reducerea supra-antrenarii (Kaggle: Student Alcohol Consumption, student-mat.csv).
 Rulare: python experiment.py [cale_catre_student-mat.csv]
 """
-import sys, json, time, warnings
+import os, sys, json, time, warnings
 import numpy as np, pandas as pd
 import matplotlib
 matplotlib.use("Agg")
@@ -20,7 +20,11 @@ np.random.seed(SEED)
 
 # ---------- 1. Incarcarea si curatarea datelor ----------
 # Set Kaggle: "Student Alcohol Consumption" (UCI), fisierul student-mat.csv; tinta = G3 (nota finala)
-cale = sys.argv[1] if len(sys.argv) > 1 else "student-mat.csv"
+# in Colab/Jupyter sys.argv contine argumente ale kernelului (ex. "-f"), deci se ia doar un argument care se termina in .csv
+cale = next((a for a in sys.argv[1:] if a.endswith(".csv")), "student-mat.csv")
+if not os.path.exists(cale):                  # daca fisierul nu e langa script (ex. Colab), se citeste din repository-ul GitHub
+    cale = "https://raw.githubusercontent.com/Tudorrr323/Regularizare-Ridge-Lasso/main/student-mat.csv"
+    print("student-mat.csv nu a fost gasit local; se citeste din GitHub")
 df = pd.read_csv(cale)
 n_dup = int(df.duplicated().sum())
 df = df.drop_duplicates().reset_index(drop=True)
